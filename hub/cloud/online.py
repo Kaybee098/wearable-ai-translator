@@ -1,3 +1,8 @@
+"""Online cloud speech capture and translation.
+
+Run with:
+    python hub/cloud/online.py --lang es
+"""
 import os
 import sys
 import wave
@@ -5,6 +10,7 @@ import time
 import struct
 import argparse
 import collections
+from io import BytesIO
 
 try:
     import webrtcvad
@@ -39,7 +45,7 @@ SILENCE_THRESHOLD_FRAMES = 15
 PADDING_FRAMES = 10
 
 # Minimum recording duration to accept (filters out subtitle hallucinations)
-MIN_DURATION_SECONDS = 1.0
+MIN_DURATION_SECONDS = 0.5
 
 # Energy threshold — frames below this RMS are treated as silence
 # even if WebRTC VAD says speech (catches fan/keyboard noise)
@@ -100,16 +106,17 @@ def get_rms(frame_bytes):
 
 class VoiceActivityDetector:
 
-    def __init__(self, sensitivity=1, lang="es", output_dir=None):
+    def __init__(self, sensitivity=1, lang="es", output_dir=None,
+                 input_device=None):
         self.vad          = webrtcvad.Vad(sensitivity)
         self._sensitivity = sensitivity
         self.lang         = lang
+        self.input_device = input_device
         if output_dir is None:
             self.output_dir = LANG_FOLDERS.get(lang, f"docs/captured-audio/{lang}")
         else:
             self.output_dir = output_dir
         self.is_running = False
-        os.makedirs(self.output_dir, exist_ok=True)
 
     def _is_speech(self, frame_bytes):
         """
@@ -124,7 +131,7 @@ class VoiceActivityDetector:
     def capture_sentence(self, timeout_seconds=30):
         """
         Listen and capture one sentence.
-        Returns WAV path, or None on timeout or rejected clip.
+        Returns an in-memory WAV buffer, or None on timeout or rejected clip.
         """
         audio  = pyaudio.PyAudio()
         stream = audio.open(
@@ -132,7 +139,8 @@ class VoiceActivityDetector:
             channels=CHANNELS,
             rate=SAMPLE_RATE,
             input=True,
-            frames_per_buffer=FRAME_SIZE
+            frames_per_buffer=FRAME_SIZE,
+            input_device_index=self.input_device,
         )
 
         print(f"\n  [VAD] Listening... (speak in {self.lang.upper()}, "
@@ -192,13 +200,18 @@ class VoiceActivityDetector:
                   f"{MIN_DURATION_SECONDS}s minimum) — discarded")
             return None
 
-        wav_path = os.path.join(
-            self.output_dir,
-            f"{self.lang}_captured_{int(time.time())}.wav"
-        )
-        self._save_wav(wav_path, recorded_frames)
-        print(f"  [VAD] Saved: {wav_path}  ({duration_s:.1f}s)")
-        return wav_path
+        if duration_s < 1.0:
+            captured_bytes = sum(map(len, recorded_frames))
+            padding_bytes = SAMPLE_RATE * SAMPLE_WIDTH - captured_bytes
+            if padding_bytes > 0:
+                recorded_frames.append(b"\x00" * padding_bytes)
+
+        wav_buffer = BytesIO()
+        wav_buffer.name = f"{self.lang}_captured.wav"
+        self._save_wav(wav_buffer, recorded_frames)
+        wav_buffer.seek(0)
+        print(f"  [VAD] Captured in memory ({duration_s:.1f}s)")
+        return wav_buffer
 
     def _save_wav(self, path, frames):
         with wave.open(path, "wb") as wf:
@@ -207,11 +220,13 @@ class VoiceActivityDetector:
             wf.setframerate(SAMPLE_RATE)
             wf.writeframes(b"".join(frames))
 
-    def get_audio_duration(self, wav_path):
-        with wave.open(wav_path, "rb") as wf:
+    def get_audio_duration(self, wav_file):
+        wav_file.seek(0)
+        with wave.open(wav_file, "rb") as wf:
             return wf.getnframes() / wf.getframerate()
 
-    def listen_and_translate(self, lang="es", max_sentences=None, sensitivity=1):
+    def listen_and_translate(self, lang="es", max_sentences=None, sensitivity=1,
+                             output_device=None):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from pipeline import run_pipeline
 
@@ -233,23 +248,24 @@ class VoiceActivityDetector:
                     print(f"\n  [VAD] Reached {max_sentences} sentences — stopping")
                     break
 
-                wav_path = self.capture_sentence(timeout_seconds=30)
+                wav_buffer = self.capture_sentence(timeout_seconds=30)
 
-                if wav_path is None:
+                if wav_buffer is None:
                     continue
 
-                duration = self.get_audio_duration(wav_path)
+                duration = self.get_audio_duration(wav_buffer)
                 total_sentences += 1
 
                 print(f"\n  [VAD] Sentence {total_sentences} "
                       f"({duration:.1f}s) → pipeline...")
 
                 result = run_pipeline(
-                    audio_path=wav_path,
+                    audio_file=wav_buffer,
                     source_lang=lang,
                     use_whisper_api=True,
                     offline_mode=False,
-                    play_audio=True
+                    play_audio=True,
+                    output_device=output_device,
                 )
 
                 if result:
@@ -258,10 +274,6 @@ class VoiceActivityDetector:
                         print(f"  [VAD] ✗ Whisper hallucination detected — "
                               f"discarded: \"{result.get('source_text','')}\"")
                         total_sentences -= 1
-                        try:
-                            os.remove(wav_path)
-                        except Exception:
-                            pass
                         continue
 
                     results.append(result)
@@ -272,11 +284,6 @@ class VoiceActivityDetector:
                     print(f"       Time: {result['total_time']:.2f}s  "
                           f"[{result['status']}]")
                     print(f"  ──────────────────────────────────────────────")
-
-                try:
-                    os.remove(wav_path)
-                except Exception:
-                    pass
 
         except KeyboardInterrupt:
             print(f"\n\n  [VAD] Stopped after {total_sentences} sentences")
@@ -307,10 +314,10 @@ def test_vad_only(sensitivity=1, lang="es"):
     for i in range(3):
         print(f"\n  Test {i+1}/3 — speak a sentence:")
         t0       = time.perf_counter()
-        wav_path = detector.capture_sentence(timeout_seconds=15)
+        wav_buffer = detector.capture_sentence(timeout_seconds=15)
         elapsed  = time.perf_counter() - t0
-        if wav_path:
-            duration = detector.get_audio_duration(wav_path)
+        if wav_buffer:
+            duration = detector.get_audio_duration(wav_buffer)
             print(f"  ✓ Captured {duration:.1f}s in {elapsed:.1f}s total")
         else:
             print(f"  ✗ Nothing captured")
@@ -331,6 +338,10 @@ if __name__ == "__main__":
         help="Stop after N sentences")
     parser.add_argument("--energy", type=int, default=None,
         help=f"Override energy threshold (default: {ENERGY_THRESHOLD})")
+    parser.add_argument("--input-device", type=int, default=None,
+        help="PyAudio input device index")
+    parser.add_argument("--output-device", type=int, default=None,
+        help="SoundDevice output device index")
 
     args = parser.parse_args()
 
@@ -343,10 +354,12 @@ if __name__ == "__main__":
     else:
         detector = VoiceActivityDetector(
             sensitivity=args.sensitivity,
-            lang=args.lang
+            lang=args.lang,
+            input_device=args.input_device,
         )
         detector.listen_and_translate(
             lang=args.lang,
             max_sentences=args.sentences,
-            sensitivity=args.sensitivity
+            sensitivity=args.sensitivity,
+            output_device=args.output_device,
         )
