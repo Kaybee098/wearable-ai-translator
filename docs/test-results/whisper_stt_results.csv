@@ -1,9 +1,0 @@
-filename,language,source_text,transcription,bleu_score,time_seconds,status
-afr_01_However.wav,af,"Goede is echter ook deel van jaf, maar nie zenie.","Goede is echter ook deel van jaf, maar nie zenie.",100.0,4.615,pass
-afr_02_Write_down.wav,af,Skryf jylle idees van ei die bespreking neer.,Skryf jylle idees vanuit die bespreking neer.,44.1,2.35,pass
-afr_03_The geoloop.wav,af,Die geoloop bepaal mooi hoe die lava vloei en die gesteentes groei.,Die geoloo bepaal mooi hoe die lava vloei en die gesteentes groei.,84.2,2.554,pass
-afr_04_Maths_parallel.wav,af,Een snydende lijn sny twee of meer evenweidig lyne mekaar sny.,Een snydende lijn sny twee of meer evenweidig lijne mekaar sny.,73.5,2.5,pass
-afr_05_Premier_legue.wav,af,In die Engelse Premierliga het Leicester City vir Chelsea met 8-10 over 6 geklop.,In die Engelse Premier Liga het Leicester City vir Chelsea met 18 oor 6 geklop.,43.1,1.448,pass
-afr_06_Australia.wav,af,Daar sal een toetswedstrijd tussen Sri Lanka en Australië gespeel word.,Daar sal een toetswedstrijd tussen Sri Lanka en Australië gespeel word.,100.0,3.928,pass
-afr_07_Azalka.wav,af,Azalka sy eiesoortige idee sluit aan by zijn boeddhisme en die Nieuwe Era beweging.,Azalka sy eiesoortige idee sluit aan by zijn boeddhisme en die nieuwe era-beweging.,79.7,1.694,pass
-afr_08_Today.wav,af,Vandaag het ons ook heel moderne wonings.,Vandaag het ons ook heel moderne wonings.,100.0,2.121,pass

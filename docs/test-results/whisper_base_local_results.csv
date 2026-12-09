@@ -1,9 +1,0 @@
-filename,language,source_text,transcription,bleu_score,time_seconds,model,status
-afr_01_However.wav,af,"Goede is echter ook deel van jaf, maar nie zenie.","Gweren is echter ook deel van Jaf, Marnie Zene.",34.8,2.085,whisper-base-local,review
-afr_02_Write_down.wav,af,Skryf jylle idees van ei die bespreking neer.,Skrive your ideas van ID bespreken gnieer.,5.8,2.697,whisper-base-local,review
-afr_03_The geoloop.wav,af,Die geoloop bepaal mooi hoe die lava vloei en die gesteentes groei.,"De chiul luur bepaal moi, hoed i lava flui in di gestiendes grui.",3.5,3.388,whisper-base-local,review
-afr_04_Maths_parallel.wav,af,Een snydende lijn sny twee of meer evenweidig lyne mekaar sny.,"Esnijden de lijn, snij twier of meer, je weveidig lijnen m'n kor snij.",5.8,1.644,whisper-base-local,review
-afr_05_Premier_legue.wav,af,In die Engelse Premierliga het Leicester City vir Chelsea met 8-10 over 6 geklop.,"En de Engelse premier Licha had liste city, Vichalsee, met 18 woerzees geklopt.",3.0,1.592,whisper-base-local,review
-afr_06_Australia.wav,af,Daar sal een toetswedstrijd tussen Sri Lanka en Australië gespeel word.,Da shall Ien tutswitsdreittes en schui lenken in Australiech speel wordt.,4.0,1.577,whisper-base-local,review
-afr_07_Azalka.wav,af,Azalka sy eiesoortige idee sluit aan by zijn boeddhisme en die Nieuwe Era beweging.,Azaka saaieswörtige ideas sleid on by zen buddhisma in die nieuwe i Arabe wirchen.,6.3,1.634,whisper-base-local,review
-afr_08_Today.wav,af,Vandaag het ons ook heel moderne wonings.,Vandaag reed ons oorkeel mutarene woonens.,6.8,1.268,whisper-base-local,review

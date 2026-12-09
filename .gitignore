@@ -1,25 +1,48 @@
-# API keys — never commit
-hub/cloud/.env
+# Source code, web assets, configs, documentation
+*
+!*/
+!*.py
+!*.html
+!*.css
+!*.js
+!*.json
+!*.webmanifest
+!*.svg
+!*.png
+!*.yaml
+!*.yml
+!Dockerfile
+!Procfile
+!README.md
+!LICENSE
+!requirements.txt
+!/.gitignore
+!.env.example
 
-# Audio files — keep locally only
-docs/test-audio/
-docs/captured-audio/
+# Local credentials and private key material
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+credentials.*
+
+# Local environments, editor state, and Python caches
+.venv/
+venv/
+env/
+.vscode/
+__pycache__/
+*.py[cod]
+
+# Binary weights and build artifacts (models downloaded on-demand)
+*.bin
+*.onnx
 *.wav
 *.mp3
-
-# Python model files
-*.bin
-*.pt
-*.onnx
-
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
-
-# VS Code
-.vscode/
-
-# OS files
-.DS_Store
-Thumbs.db
+hub/edge/Translator/opus-mt-en-es-int8/
+hub/edge/Translator/opus-mt-es-en-int8/
+hub/edge/Voices/*.onnx.json
+hub/edge/Voices/piper/
+hub/edge/Transcriber/Whisper/
+hub/firmware/

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Translator">
+  <title>Bilingual AI Translator</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Bilingual Translator</h1>
+          <p class="app-subtitle">Spanish ⇄ English</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span id="network-badge" class="badge badge-online">
+          <span class="dot"></span> <span id="network-text">Online</span>
+        </span>
+        <button id="pwa-install-btn" class="btn-install" style="display: none;" title="Install to Phone Home Screen">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          Install
+        </button>
+      </div>
+    </header>
+
+    <!-- Language Direction Card -->
+    <div class="direction-container">
+      <div class="lang-pill" id="source-pill">
+        <span class="lang-flag" id="source-flag">🇪🇸</span>
+        <span class="lang-name" id="source-name">Spanish</span>
+      </div>
+
+      <button id="swap-lang-btn" class="swap-btn" aria-label="Swap language direction">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4"></path>
+        </svg>
+      </button>
+
+      <div class="lang-pill" id="target-pill">
+        <span class="lang-flag" id="target-flag">🇺🇸</span>
+        <span class="lang-name" id="target-name">English</span>
+      </div>
+    </div>
+
+    <!-- Mode Selector & Controls Bar -->
+    <div class="mode-bar">
+      <div class="mode-selector">
+        <label for="backend-mode" class="mode-label">Mode:</label>
+        <select id="backend-mode" class="select-mode">
+          <option value="auto">Auto (Cloud + Offline)</option>
+          <option value="cloud">Cloud (OpenAI / Google)</option>
+          <option value="offline">Offline (On-Device AI)</option>
+        </select>
+      </div>
+      <div class="auto-speak-toggle">
+        <label class="switch">
+          <input type="checkbox" id="auto-speak" checked>
+          <span class="slider round"></span>
+        </label>
+        <span class="switch-label">Auto-speak</span>
+      </div>
+    </div>
+
+    <!-- Active Prompt Banner -->
+    <div class="prompt-banner" id="prompt-banner">
+      Speak in Spanish. Translation will play in English.
+    </div>
+
+    <!-- Results Cards -->
+    <main class="results-area">
+      <!-- Input Card -->
+      <section class="card input-card">
+        <div class="card-header">
+          <span class="card-tag" id="input-tag">Heard (Spanish)</span>
+          <div class="card-actions">
+            <button id="clear-btn" class="icon-btn" title="Clear text">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Speech Display / Text Input -->
+        <div id="transcript-display" class="text-content placeholder-text">
+          Tap microphone and start speaking...
+        </div>
+        <textarea id="text-input" class="text-editor" placeholder="Or type text here..." style="display: none;"></textarea>
+      </section>
+
+      <!-- Output / Translation Card -->
+      <section class="card output-card">
+        <div class="card-header">
+          <span class="card-tag card-tag-primary" id="output-tag">Translation (English)</span>
+          <div class="card-actions">
+            <span id="backend-indicator" class="engine-tag">Ready</span>
+            <button id="speak-btn" class="icon-btn" title="Listen to translation">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+            <button id="copy-btn" class="icon-btn" title="Copy translation">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="translation-display" class="text-content translation-text placeholder-text">
+          Translation will appear here...
+        </div>
+      </section>
+    </main>
+
+    <!-- Voice Capture / Action Controller -->
+    <div class="action-footer">
+      <div class="input-mode-tabs">
+        <button id="tab-voice" class="tab-btn active">🎤 Voice</button>
+        <button id="tab-text" class="tab-btn">⌨️ Text</button>
+      </div>
+
+      <!-- Push to Talk Mic Button -->
+      <div class="mic-zone">
+        <button id="mic-btn" class="mic-button" aria-label="Tap to record speech">
+          <div class="mic-ripple"></div>
+          <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <div id="recording-status" class="recording-label">Tap to Speak</div>
+      </div>
+
+      <!-- Text Submit Button (only when in Text Mode) -->
+      <button id="translate-text-btn" class="btn-primary" style="display: none;">
+        Translate Text
+      </button>
+    </div>
+
+    <!-- Offline Phone Model Manager (Drawer / Collapsible) -->
+    <section class="offline-section">
+      <div class="offline-header" id="offline-toggle">
+        <div class="offline-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span>Offline Models on Phone</span>
+        </div>
+        <div class="offline-status-summary" id="models-summary">
+          <span class="badge" id="models-ready-count">Checking...</span>
+          <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="offline-body" id="offline-body" style="display: none;">
+        <p class="offline-desc">
+          Download models directly to your phone storage to translate speech completely offline (flights, travel, or no cell service).
+        </p>
+
+        <!-- Model Items -->
+        <div class="model-item">
+          <div class="model-info">
+            <div class="model-name">Spanish ⇄ English Speech Recognition</div>
+            <div class="model-meta">Whisper-tiny ONNX (~39 MB)</div>
+          </div>
+          <span class="model-status" id="status-stt">Not Downloaded</span>
+        </div>
+
+        <div class="model-item">
+          <div class="model-info">
+            <div class="model-name">Spanish → English Translation</div>
+            <div class="model-meta">OPUS-MT es-en ONNX (~31 MB)</div>
+          </div>
+          <span class="model-status" id="status-es-en">Not Downloaded</span>
+        </div>
+
+        <div class="model-item">
+          <div class="model-info">
+            <div class="model-name">English → Spanish Translation</div>
+            <div class="model-meta">OPUS-MT en-es ONNX (~31 MB)</div>
+          </div>
+          <span class="model-status" id="status-en-es">Not Downloaded</span>
+        </div>
+
+        <!-- Download Progress Bar -->
+        <div class="progress-box" id="progress-box" style="display: none;">
+          <div class="progress-info">
+            <span id="progress-label">Downloading model...</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="offline-actions">
+          <button id="download-all-btn" class="btn-download">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+            </svg>
+            Download All Models to Phone
+          </button>
+          <button id="clear-models-btn" class="btn-clear" title="Clear downloaded models">
+            Clear Cached Models
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

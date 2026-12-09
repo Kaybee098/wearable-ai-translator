@@ -1,17 +1,8 @@
-ctranslate2==4.7.1
-transformers==5.5.4
-sentencepiece==0.2.1
-torch
-onnxruntime==1.24.4
-sounddevice
-numpy
-sacremoses
-openai
-requests
-python-dotenv
-webrtcvad-wheels
-PyAudio
-gtts
-pyttsx3
-sacrebleu
-openai-whisper
+# Bilingual AI Translator - Cloud & Web Deployment Requirements
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+python-multipart>=0.0.9
+requests>=2.31.0
+openai>=1.30.0
+python-dotenv>=1.0.0
+gTTS>=2.5.0
